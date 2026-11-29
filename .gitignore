@@ -42,6 +42,8 @@ results/
 docs/proyecto_CV.pdf
 *.ttf
 *.otf
+*.mp4
+*.mkv
 
 # Agente local / IDE / OS
 .agents/
