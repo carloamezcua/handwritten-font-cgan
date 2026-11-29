@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentación de Avances — Handwritten Font cGAN</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131a2e;
+      --panel-2: #1a2340;
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: radial-gradient(circle at top right, #17203d 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Progress bar */
+    .progress-track {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 30;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 4px; left: 0; right: 0;
+      height: 50px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      z-index: 20;
+    }
+    .topbar-title {
+      font-weight: 600;
+      color: #cbd5e1;
+      letter-spacing: 0.02em;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.78rem;
+    }
+
+    /* Slides container */
+    .deck {
+      position: relative;
+      height: 100vh;
+      width: 100vw;
+      padding: 62px 44px 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1180px;
+      max-height: calc(100vh - 140px);
+      overflow-y: auto;
+      animation: fadeIn 0.22s ease;
+    }
+    .slide.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-kicker {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 3.4vw, 2.9rem);
+      line-height: 1.12;
+      font-weight: 800;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, #f8fafc, #bae6fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+      line-height: 1.2;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #f8fafc;
+    }
+
+    h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #f1f5f9;
+    }
+
+    .subtitle {
+      font-size: 1.06rem;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 780px;
+      margin-bottom: 24px;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .grid-asymmetric {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    .card {
+      background: rgba(19, 26, 46, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card.highlight {
+      border-color: rgba(52, 211, 153, 0.45);
+      background: linear-gradient(160deg, rgba(16, 185, 129, 0.12), rgba(19, 26, 46, 0.92));
+    }
+    .card.warn {
+      border-color: rgba(251, 191, 36, 0.4);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.08), rgba(19, 26, 46, 0.92));
+    }
+
+    .kpi-value {
+      font-size: clamp(1.7rem, 2.7vw, 2.3rem);
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .kpi-value.good { color: var(--good); }
+    .kpi-value.purple { color: var(--accent-2); }
+    .kpi-label {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    ul.clean li {
+      position: relative;
+      padding-left: 20px;
+      line-height: 1.48;
+      font-size: 0.98rem;
+      color: #dbe4f0;
+    }
+    ul.clean li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      background: rgba(148, 163, 184, 0.14);
+      color: #bae6fd;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+    }
+
+    /* Figures */
+    .fig-box {
+      background: #0e1426;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+    .fig-box img {
+      max-width: 100%;
+      max-height: 310px;
+      object-fit: contain;
+      border-radius: 8px;
+      cursor: zoom-in;
+      background: #fff;
+    }
+    .fig-box.tall img {
+      max-height: 345px;
+    }
+    .fig-caption {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Bar chart */
+    .bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 62px;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+    .bar-label { color: #cbd5e1; font-weight: 600; }
+    .bar-track {
+      height: 14px;
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #64748b, #94a3b8);
+    }
+    .bar-fill.bad { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .bar-fill.mid { background: linear-gradient(90deg, #38bdf8, #818cf8); }
+    .bar-fill.best { background: linear-gradient(90deg, #10b981, #34d399); }
+    .bar-num { text-align: right; font-weight: 700; color: #f8fafc; }
+
+    /* Tabs on slide 5 */
+    .tab-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .tab-btn {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
+    /* Flow diagram */
+    .flow-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 10px 0 18px;
+    }
+
+    /* Footer controls */
+    .footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 58px;
+      padding: 0 28px;
+      background: rgba(11, 16, 32, 0.86);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 25;
+    }
+    .btn-group { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover {
+      background: #243054;
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+    .btn.primary {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+    }
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Presenter notes drawer (hidden by default; toggle with N) */
+    .notes-drawer {
+      position: fixed;
+      left: 28px;
+      right: 28px;
+      bottom: 66px;
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 12px;
+      padding: 14px 18px;
+      z-index: 28;
+      display: none;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+    .notes-drawer.open { display: block; }
+    .notes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .notes-body {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .notes-code {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--warn);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      z-index: 50;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 94vw;
+      max-height: 88vh;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    @media (max-width: 860px) {
+      .deck { padding: 58px 18px 70px; }
+      .grid-2, .grid-3, .grid-asymmetric { grid-template-columns: 1fr; }
+      .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <header class="topbar">
+    <div class="topbar-title">Handwritten Font cGAN · Presentación de Avances</div>
+    <div class="topbar-right">
+      <span class="pill" id="slideCounter">1 / 8</span>
+    </div>
+  </header>
+
+  <main class="deck">
+
+    <!-- SLIDE 1 -->
+    <section class="slide active"
+      data-notes="Empieza tranquilo: 'Mi proyecto convierte letras de una fuente estándar en mi propia escritura manuscrita usando redes generativas condicionales, evaluando la legibilidad automáticamente con dos CNN y corriendo en tiempo real en CPU para exportar una fuente .ttf instalable.'"
+      data-code="Si pregunta dónde está la configuración general: src/config.py (75 caracteres, tamaño 128×128, semilla 42).">
+      <div class="slide-kicker">Deep Learning para Visión de Computadoras · CUGDL</div>
+      <h1>Generación de Tipografía Manuscrita con cGAN</h1>
+      <p class="subtitle">
+        Sistema <em>end-to-end</em> que transforma caracteres base (<code>Lato</code>) en escritura manuscrita propia,
+        audita su legibilidad automáticamente con dos clasificadores CNN, corre en tiempo real en CPU y compila una fuente <code>.ttf</code> instalable.
+      </p>
+
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="card highlight">
+          <div class="kpi-value good">89.06 %</div>
+          <div class="kpi-label"><strong>Accuracy en letras vistas (val)</strong><br/>Iguala el techo humano sobre mis trazos con stylus (<code>StyleUNet</code>).</div>
+        </div>
+        <div class="card">
+          <div class="kpi-value">72.73 %</div>
+          <div class="kpi-label"><strong>Generalización Zero-Shot</strong><br/>En 11 caracteres nunca vistos al entrenar (subió desde 9.09 % en Pix2Pix FT).</div>
+        </div>
+        <div class="card">
+          <div class="kpi-value purple">47.45 FPS</div>
+          <div class="kpi-label"><strong>Inferencia en tiempo real (CPU)</strong><br/>Pipeline <code>G + ResNet-18</code> en ONNX Runtime (<code>21.07 ms</code>, 1.69× más rápido).</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Problema que resuelve</h3>
+        <ul class="clean">
+          <li>Digitalizar tu propia letra a mano en software vectorial lleva horas por cada símbolo.</li>
+          <li>Modelos de difusión son demasiado lentos para tiempo real sin GPU dedicada.</li>
+          <li><strong>Solución:</strong> preentrenar una cGAN con fuentes abiertas y adaptarla con solo <strong>300 trazos propios</strong>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide"
+      data-notes="Explica de izquierda a derecha en 30 segundos: entra una letra estándar de 128×128 en escala de grises; pasa al generador (Pix2Pix y luego StyleUNet); el resultado se evalúa con dos jueces CNN congelados que miden legibilidad y detectan entradas raras (OOD); y finalmente se usa en la demo ONNX en tiempo real o se vectoriza a .ttf."
+      data-code="Si pregunta por el flujo en vivo: app/demo_realtime.py y src/export/build_ttf.py.">
+      <div class="slide-kicker">Sección 1 · Arquitectura General</div>
+      <h2>Flujo End-to-End del Sistema</h2>
+
+      <div class="card" style="margin-bottom: 18px;">
+        <svg class="flow-svg" viewBox="0 0 1040 190" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+            </marker>
+          </defs>
+          <!-- Box 1 -->
+          <rect x="10" y="28" width="210" height="130" rx="14" fill="#1a2340" stroke="#38bdf8" stroke-width="1.6"/>
+          <text x="115" y="62" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">1. ENTRADA (x)</text>
+          <text x="115" y="88" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">Glifo 1×128×128</text>
+          <text x="115" y="114" text-anchor="middle" fill="#94a3b8" font-size="12">Lato / Canvas / Webcam</text>
+          <text x="115" y="135" text-anchor="middle" fill="#94a3b8" font-size="12">Normalizado a [-1, 1]</text>
+
+          <line x1="220" y1="93" x2="270" y2="93" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+          <!-- Box 2 -->
+          <rect x="278" y="28" width="230" height="130" rx="14" fill="#1a2340" stroke="#818cf8" stroke-width="1.6"/>
+          <text x="393" y="62" text-anchor="middle" fill="#818cf8" font-size="13" font-weight="700">2. GENERADOR (G)</text>
+          <text x="393" y="88" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">U-Net / StyleUNet</text>
+          <text x="393" y="114" text-anchor="middle" fill="#94a3b8" font-size="12">Skip connections + AdaIN</text>
+          <text x="393" y="135" text-anchor="middle" fill="#94a3b8" font-size="12">+ PatchGAN en train</text>
+
+          <line x1="508" y1="93" x2="558" y2="93" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+          <!-- Box 3 -->
+          <rect x="566" y="28" width="220" height="130" rx="14" fill="#1a2340" stroke="#34d399" stroke-width="1.6"/>
+          <text x="676" y="62" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">3. AUDITORÍA (Jueces)</text>
+          <text x="676" y="88" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">ResNet-18 + EffNet-B0</text>
+          <text x="676" y="114" text-anchor="middle" fill="#94a3b8" font-size="12">75 clases · FID · Grad-CAM</text>
+          <text x="676" y="135" text-anchor="middle" fill="#94a3b8" font-size="12">Alerta OOD en vivo</text>
+
+          <line x1="786" y1="93" x2="836" y2="93" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arrow)"/>
+
+          <!-- Box 4 -->
+          <rect x="844" y="28" width="186" height="130" rx="14" fill="#1a2340" stroke="#fbbf24" stroke-width="1.6"/>
+          <text x="937" y="62" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">4. DESPLIEGUE</text>
+          <text x="937" y="88" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="700">ONNX + .ttf</text>
+          <text x="937" y="114" text-anchor="middle" fill="#94a3b8" font-size="12">Demo OpenCV (47 FPS)</text>
+          <text x="937" y="135" text-anchor="middle" fill="#94a3b8" font-size="12">Fuente instalable</text>
+        </svg>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>¿Por qué 2 clasificadores "jueces" congelados?</h3>
+          <ul class="clean">
+            <li>En modelos generativos, ver imágenes "a ojo" es subjetivo.</li>
+            <li><code>ResNet-18</code> y <code>EfficientNet-B0</code> miden objetivamente si la letra generada <strong>sí parece la letra correcta</strong> y qué tan cerca está en distribución (FID).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>¿Por qué NO Diffusion ni CycleGAN?</h3>
+          <ul class="clean">
+            <li><strong>Diffusion:</strong> requiere GPU dedicada y segundos por letra (rompe tiempo real).</li>
+            <li><strong>CycleGAN:</strong> es no emparejado y deforma letras nuevas; aquí sí tenemos pares exactos <code>(Lato, manuscrito)</code> para usar pérdida <code>L1</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide"
+      data-notes="Aquí destaca el rigor metodológico (esto les encanta a los maestros): tenemos 75 símbolos, 3,825 pares sintéticos de 17 fuentes abiertas para preentrenar, y 300 muestras reales capturadas por mí con stylus. Muy importante mencionar dos candados anti-fuga: 1) en sintéticos separamos por fuente completa entre train y val; 2) reservamos 11 símbolos en test_unseen que el generador JAMÁS vio; y 3) prohibimos flips horizontales/verticales porque voltear una 'b' la convierte en 'd'."
+      data-code="Si pregunta cómo evitas data leakage y flips: src/config.py (línea 9: TEST_UNSEEN_CHARS) y src/data/dataset.py (PairGentleAffine).">
+      <div class="slide-kicker">Sección 2 · Conjunto de Datos</div>
+      <h2>Datos y Protocolo Anti-Fuga</h2>
+
+      <div class="grid-asymmetric">
+        <div class="card">
+          <h3>Vocabulario y Particiones</h3>
+          <ul class="clean">
+            <li><strong>75 símbolos:</strong> <code>A–Z</code> (26), <code>a–z</code> (26), <code>0–9</code> (10) y signos (13) en <code>1×128×128</code>.</li>
+            <li><strong>Sintético (pretrain):</strong> 3,825 pares de 17 Google Fonts (SIL OFL) — <strong>14 fuentes en train</strong>, <strong>3 inéditas en val</strong>.</li>
+            <li><strong>Real personal (stylus):</strong> 300 trazos propios (75 × 4 repeticiones: 3 train, 1 val).</li>
+            <li><strong>Zero-Shot estricto (<code>test_unseen</code>):</strong> 11 símbolos aislados (<code>G Q k z 4 8 ? &amp; + ; )</code>) nunca usados para entrenar ni elegir checkpoints.</li>
+            <li><strong>Aumentos seguros:</strong> solo afines suaves (<code>±4°</code>, <code>±4 %</code>). <strong>Cero flips</strong> (<code>b↔d</code>, <code>p↔q</code>, <code>6↔9</code>).</li>
+          </ul>
+        </div>
+
+        <div class="fig-box tall">
+          <img src="figuras/auditoria_calidad_real_30.png" alt="Muestra de trazos reales capturados con stylus" onclick="openLightbox(this.src)" />
+          <div class="fig-caption">Muestra real capturada con stylus (<code>data/real_pairs/</code>) — clic para ampliar.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide"
+      data-notes="Esta es tu mejor historia de ingeniería: primero entrenamos Pix2Pix clásico (U-Net + PatchGAN con BCE + 100×L1). Funcionó bien en sintéticos, pero al hacer fine-tuning sobre mis trazos reales del stylus (que son mucho más delgados, ~2.6% de tinta), el modelo memorizó las 64 letras vistas y colapsó en las 11 letras Zero-Shot (9.09%). Para solucionarlo, diseñamos StyleUNet: separamos QUÉ letra es (Content Encoder) de CÓMO escribo (Style Encoder con 4 letras de referencia + capas AdaIN) y agregamos pérdida de densidad de tinta (InkDiff)."
+      data-code="Si pregunta por las arquitecturas: src/models/pix2pix.py (UNetGenerator y PatchGANDiscriminator) y src/models/style_unet.py (StyleEncoder, AdaIN2d, StyleUNetLoss).">
+      <div class="slide-kicker">Sección 3 · Evolución de Arquitectura</div>
+      <h2>De Pix2Pix a StyleUNet: Resolviendo el Choque de Dominio</h2>
+
+      <div class="grid-2" style="margin-bottom: 16px;">
+        <div class="card warn">
+          <h3>1. Baseline: Pix2Pix (U-Net + PatchGAN)</h3>
+          <ul class="clean">
+            <li><strong>Generador:</strong> U-Net de 7 niveles con <em>skip connections</em> (conserva la estructura de la letra).</li>
+            <li><strong>Discriminador:</strong> PatchGAN <code>70×70</code> que evalúa parches locales <code>14×14</code>.</li>
+            <li><strong>Pérdida:</strong> Adversarial (<code>BCE</code>) + reconstrucción <code>100 × L1</code>.</li>
+            <li><strong>Problema encontrado:</strong> mi trazo con stylus es mucho más fino (~2.57 % de tinta) que las fuentes sintéticas. Al hacer <em>fine-tuning</em>, <strong>colapsó Zero-Shot a 9.09 %</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <h3>2. Mejora: StyleUNet (Style Encoder + AdaIN)</h3>
+          <ul class="clean">
+            <li><strong>Desacoplamiento:</strong> separa <em>contenido</em> (letra base <code>x</code>) y <em>estilo</em> (4 glifos de referencia del autor).</li>
+            <li><strong><code>StyleEncoder</code> sin InstanceNorm:</strong> conserva explícitamente el grosor y densidad de tinta.</li>
+            <li><strong><code>AdaIN2d</code> en el decoder:</strong> inyecta el vector de estilo <code>z_style</code> en cada nivel de subida.</li>
+            <li><strong><code>InkDiff</code> + aumento morfológico:</strong> evita salidas en blanco y transfiere trazos finos incluso en <em>Few-Shot</em>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 14px 20px;">
+        <strong style="color: var(--good);">Conclusión técnica:</strong>
+        <span style="color: #cbd5e1;">
+          No nos quedamos con un solo modelo: diagnosticamos por qué fallaba Pix2Pix en dominio real y validamos una arquitectura aditiva que resolvió el problema.
+        </span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide"
+      data-notes="Señala primero la gráfica izquierda: en letras vistas (val), StyleUNet finetuned llega a 89.06%, igualando exactamente el techo humano de mis propios trazos reales. Pero lo más impresionante está abajo, en Zero-Shot (11 letras que nunca vio): Pix2Pix finetuned se desplomó a 9.09%, mientras StyleUNet saltó a 54.55% sin fine-tuning y a 72.73% con solo 4 épocas de ajuste ligero. Luego cambia la pestaña derecha para mostrar visualmente las letras reales generadas."
+      data-code="Si pregunta cómo se entrena y selecciona el mejor checkpoint: src/train/train_style_unet.py (_evaluate_val usa val_l1 + 0.5 * val_ink para evitar colapso a blanco).">
+      <div class="slide-kicker">Sección 4 · Resultados Experimentales (Stylus Real)</div>
+      <h2>Salto Cuantitativo y Visual: Pix2Pix vs. StyleUNet</h2>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Accuracy Juez ResNet-18 — Letras Vistas (<code>val</code>, 64 clases)</h3>
+          <div class="bars" style="margin-bottom: 18px;">
+            <div class="bar-row">
+              <div class="bar-label">Techo humano (real)</div>
+              <div class="bar-track"><div class="bar-fill" style="width: 89.06%"></div></div>
+              <div class="bar-num">89.06 %</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Pix2Pix finetuned</div>
+              <div class="bar-track"><div class="bar-fill bad" style="width: 62.50%"></div></div>
+              <div class="bar-num">62.50 %</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Pix2Pix scratch</div>
+              <div class="bar-track"><div class="bar-fill" style="width: 75.00%"></div></div>
+              <div class="bar-num">75.00 %</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">StyleUNet few-shot</div>
+              <div class="bar-track"><div class="bar-fill mid" style="width: 84.38%"></div></div>
+              <div class="bar-num">84.38 %</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label" style="color: var(--good);">StyleUNet finetuned</div>
+              <div class="bar-track"><div class="bar-fill best" style="width: 89.06%"></div></div>
+              <div class="bar-num" style="color: var(--good);">89.06 %</div>
+            </div>
+          </div>
+
+          <h3>Zero-Shot — 11 Letras Nunca Vistas (<code>test_unseen</code>)</h3>
+          <div class="bars">
+            <div class="bar-row">
+              <div class="bar-label">Techo humano (real)</div>
+              <div class="bar-track"><div class="bar-fill" style="width: 86.36%"></div></div>
+              <div class="bar-num">86.36 %</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Pix2Pix finetuned</div>
+              <div class="bar-track"><div class="bar-fill bad" style="width: 9.09%"></div></div>
+              <div class="bar-num">9.09 %</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">Pix2Pix pretrained</div>
+              <div class="bar-track"><div class="bar-fill" style="width: 27.27%"></div></div>
+              <div class="bar-num">27.27 %</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label">StyleUNet few-shot</div>
+              <div class="bar-track"><div class="bar-fill mid" style="width: 54.55%"></div></div>
+              <div class="bar-num">54.55 %</div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label" style="color: var(--good);">StyleUNet finetuned</div>
+              <div class="bar-track"><div class="bar-fill best" style="width: 72.73%"></div></div>
+              <div class="bar-num" style="color: var(--good);">72.73 %</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tab-row">
+            <button class="tab-btn active" onclick="switchResImg('val', this)">Letras vistas (val)</button>
+            <button class="tab-btn" onclick="switchResImg('unseen', this)">Zero-Shot (test_unseen)</button>
+          </div>
+          <div class="fig-box tall">
+            <img id="resImg" src="figuras/style_eval_style_real_val.png" alt="Resultados StyleUNet sobre trazos reales" onclick="openLightbox(this.src)" />
+            <div class="fig-caption" id="resCaption">StyleUNet sobre trazos reales (<code>val</code>) — clic para ampliar.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide"
+      data-notes="Explica dos cosas breves: 1) Auditamos el desempeño por subgrupos y descubrimos que las mayúsculas tienen 77.8% de Macro-F1 mientras los signos bajan a 45.8%, porque signos con puntos aislados (!, :, ;) tienen muy pocos píxeles y la pérdida L1 tiende a atenuarlos. 2) Con Grad-CAM verificamos que el juez sí mira las zonas clave del carácter (similitud coseno de 0.9895 entre real y generado en aciertos), confirmando que no hace trampa con el fondo."
+      data-code="Si pregunta cómo adaptaste ResNet-18 y EfficientNet-B0 a escala de grises: src/models/judges.py (_adapt_first_conv_to_grayscale promedia los 3 canales RGB a 1 canal).">
+      <div class="slide-kicker">Sección 5 · Auditoría e Interpretabilidad</div>
+      <h2>Subgrupos Tipográficos y Mapas Grad-CAM</h2>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Auditoría por Subgrupos</h3>
+          <div class="fig-box" style="margin-bottom: 12px;">
+            <img src="figuras/auditoria_subgrupos_pretrain.png" alt="Auditoría por subgrupos tipográficos" onclick="openLightbox(this.src)" />
+          </div>
+          <ul class="clean">
+            <li><strong>Mayúsculas:</strong> 77.8 % Macro-F1 vs. <strong>Signos:</strong> 45.8 % (brecha de 32 pp).</li>
+            <li>Pares ambiguos (<code>l / I / 1</code>, <code>0 / O / o</code>) y puntos aislados (<code>!</code>, <code>i</code>, <code>:</code>) concentran los errores.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Explicabilidad con Grad-CAM</h3>
+          <div class="fig-box" style="margin-bottom: 12px;">
+            <img src="figuras/gradcam_pretrain_val_correctos.png" alt="Grad-CAM en aciertos" onclick="openLightbox(this.src)" />
+          </div>
+          <ul class="clean">
+            <li>Similitud coseno espacial de <strong>0.9895</strong> entre <code>Grad-CAM(y)</code> y <code>Grad-CAM(ŷ)</code> en aciertos.</li>
+            <li>Confirma que el evaluador se enfoca en los trazos diagnósticos y no en artefactos del fondo.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide"
+      data-notes="Cierra la parte técnica mostrando que el sistema funciona fuera del notebook: 1) Probamos 72 imágenes fuera de distribución (ruido, garabatos, símbolos raros, rotaciones extremas) y ResNet-18 las separa con AUROC 0.9435, activando una alerta en la demo si la confianza baja del umbral. 2) Al exportar a ONNX Runtime en CPU pasamos de 28 FPS en PyTorch a 47.45 FPS (21 ms por carácter). 3) Y con vtracer + fontTools compilamos una fuente .ttf real instalable."
+      data-code="Si pregunta cómo corres la demo en vivo: python app/demo_realtime.py (usa checkpoints/generator.onnx y judge_resnet18.onnx).">
+      <div class="slide-kicker">Sección 6 · Robustez, Despliegue y Producto Final</div>
+      <h2>Detección OOD, Tiempo Real (ONNX) y Fuente <code>.ttf</code></h2>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Robustez OOD y Velocidad CPU</h3>
+          <div class="fig-box" style="margin-bottom: 12px;">
+            <img src="figuras/robustez_ood_roc_umbral.png" alt="Curva ROC OOD" onclick="openLightbox(this.src)" />
+          </div>
+          <ul class="clean">
+            <li><strong>OOD (72 imgs, 6 categorías):</strong> <code>ResNet-18</code> logra <strong>AUROC = 0.9435</strong> (100 % rechazo en garabatos y símbolos inéditos en demo).</li>
+            <li><strong>ONNX Runtime CPU:</strong> <code>35.61 ms</code> → <strong><code>21.07 ms</code> (47.45 FPS, 1.69× speedup)</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>Producto Final: Tipografía Instalable (<code>.ttf</code>)</h3>
+          <div class="fig-box" style="margin-bottom: 12px;">
+            <img src="../results/font_preview_stylus.png" alt="Vista previa de fuente MiLetra_Stylus.ttf" onclick="openLightbox(this.src)" />
+          </div>
+          <ul class="clean">
+            <li>Vectorización automática con <code>vtracer</code> (SVG) + empaquetado con <code>fontTools</code> (<code>MiLetra_Stylus.ttf</code>).</li>
+            <li><strong>Salvaguarda ética:</strong> incrusta metadatos OpenType (<code>AI-SYNTHETIC</code> / <code>PERSONAL-STYLUS</code>) contra suplantación.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide"
+      data-notes="Termina con seguridad y honestidad (admitir limitaciones reales demuestra madurez científica): el sistema genera glifos aislados (no escritura cursiva ligada), aún es más sensible en signos pequeños y solo cubre 75 caracteres ASCII en entrenamiento. Finalmente invita a ver la demo en vivo o abrir el reporte completo si desea profundizar en alguna tabla."
+      data-code="Si quiere ver la demo ahora mismo: ejecuta `python app/demo_realtime.py` en la terminal.">
+      <div class="slide-kicker">Sección 7 · Cierre</div>
+      <h2>Limitaciones Honestas y Siguientes Pasos</h2>
+
+      <div class="grid-2" style="margin-bottom: 20px;">
+        <div class="card">
+          <h3>Limitaciones actuales</h3>
+          <ul class="clean">
+            <li><strong>Glifos aislados:</strong> genera carácter por carácter (<code>1×128×128</code>), sin ligaduras cursivas entre letras.</li>
+            <li><strong>Signos finos:</strong> puntos aislados (<code>!</code>, <code>i</code>, <code>:</code>) siguen siendo el subgrupo más difícil.</li>
+            <li><strong>Alfabeto base:</strong> entrenado con 75 símbolos ASCII (acentos y <code>ñ</code> solo experimentales).</li>
+            <li><strong>Varianza Zero-Shot:</strong> 11 clases en <code>test_unseen</code> (~9.1 pp por clase).</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <h3>Qué sigue / Demo disponible ahora</h3>
+          <ul class="clean">
+            <li>Integrar <code>style_unet.onnx</code> como motor opcional en la demo interactiva.</li>
+            <li>Ampliar vocabulario a caracteres acentuados del español (<code>á é í ó ú ñ ¿ ¡</code>).</li>
+            <li><strong>Disponible ahorita:</strong> demo en tiempo real (<code>app/demo_realtime.py</code>) y reporte técnico completo con todas las tablas y curvas.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <strong>¿Preguntas técnicas o detalle de métricas?</strong>
+          <span style="color: var(--muted); display: block; font-size: 0.9rem;">
+            El reporte técnico completo y el notebook maestro contienen todas las tablas, matrices de confusión y costos GPU.
+          </span>
+        </div>
+        <a class="btn primary" href="reporte_completo.html" target="_blank">Abrir Reporte Técnico Completo ↗</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Presenter Notes Drawer -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div class="notes-head">
+      <span>Notas de ensayo (ocúltalo mañana con tecla N)</span>
+      <button class="btn" style="padding: 3px 9px; font-size: 0.75rem;" onclick="toggleNotes()">Cerrar</button>
+    </div>
+    <div class="notes-body" id="notesText"></div>
+    <div class="notes-code" id="notesCode"></div>
+  </aside>
+
+  <!-- Footer Controls -->
+  <footer class="footer">
+    <div class="btn-group">
+      <button class="btn" id="prevBtn" onclick="changeSlide(-1)">← Anterior</button>
+      <button class="btn primary" id="nextBtn" onclick="changeSlide(1)">Siguiente →</button>
+    </div>
+    <div class="hint">Teclas: <code>←</code> <code>→</code> navegar · <code>N</code> notas de ensayo · clic en imagen para ampliar</div>
+    <div class="btn-group">
+      <button class="btn" onclick="toggleNotes()">Notas (N)</button>
+      <a class="btn" href="reporte_completo.html" target="_blank">Reporte completo</a>
+    </div>
+  </footer>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Vista ampliada" />
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const counter = document.getElementById("slideCounter");
+    const progressFill = document.getElementById("progressFill");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const notesDrawer = document.getElementById("notesDrawer");
+    const notesText = document.getElementById("notesText");
+    const notesCode = document.getElementById("notesCode");
+    let current = 0;
+
+    function renderSlide(idx) {
+      current = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+      prevBtn.style.opacity = current === 0 ? "0.45" : "1";
+      nextBtn.style.opacity = current === slides.length - 1 ? "0.45" : "1";
+
+      const activeSlide = slides[current];
+      notesText.textContent = activeSlide.dataset.notes || "";
+      notesCode.textContent = activeSlide.dataset.code || "";
+    }
+
+    function changeSlide(delta) {
+      renderSlide(current + delta);
+    }
+
+    function toggleNotes() {
+      notesDrawer.classList.toggle("open");
+    }
+
+    function switchResImg(mode, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const img = document.getElementById("resImg");
+      const cap = document.getElementById("resCaption");
+      if (mode === "val") {
+        img.src = "figuras/style_eval_style_real_val.png";
+        cap.innerHTML = "StyleUNet sobre trazos reales (<code>val</code>) — clic para ampliar.";
+      } else {
+        img.src = "figuras/style_eval_style_real_test_unseen.png";
+        cap.innerHTML = "StyleUNet en 11 letras nunca vistas (<code>test_unseen</code> Zero-Shot) — clic para ampliar.";
+      }
+    }
+
+    function openLightbox(src) {
+      document.getElementById("lightboxImg").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        changeSlide(1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        changeSlide(-1);
+      } else if (e.key.toLowerCase() === "n") {
+        toggleNotes();
+      } else if (e.key === "Escape") {
+        closeLightbox();
+        notesDrawer.classList.remove("open");
+      }
+    });
+
+    renderSlide(0);
+  </script>
+</body>
+</html>
