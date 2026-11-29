@@ -21,7 +21,7 @@ Proyecto desarrollado de forma **individual** para la materia *Deep Learning par
 
 | Nombre completo | Código de alumno | Rol |
 | :--- | :---: | :--- |
-| **Carlo A. Amezcua L.** | `[PENDIENTE: insertar código UdeG]` | Desarrollo integral: diseño de datos, captura manuscrita, entrenamiento GPU, evaluación, interpretabilidad, despliegue ONNX y documentación |
+| **Carlo A. Amezcua L.** | `210421012` | Desarrollo integral: diseño de datos, captura manuscrita, entrenamiento GPU, evaluación, interpretabilidad, despliegue ONNX y documentación |
 
 ---
 
@@ -172,7 +172,7 @@ python app/demo_realtime.py
 
 ## 8. Video de Respaldo
 
-- **Enlace al video de respaldo (1–2 min, demo en vivo + exportación `.ttf`):** `[PENDIENTE: insertar enlace a YouTube Unlisted / Google Drive público antes del tag v1.0-final]`
+- **Enlace al video de respaldo (1–2 min, demo en vivo + exportación `.ttf`):** [Ver video de respaldo en YouTube](https://www.youtube.com/watch?v=xRGcmwpZhUs)
 - **Contenido del respaldo:** arranque de `python app/demo_realtime.py` en CPU mostrando FPS en pantalla (`>40 FPS`), síntesis en vivo en modo Canvas (caracteres vistos y Zero-Shot), dibujo libre, detección `BAJA CONFIANZA (OOD)` ajustando el umbral con `+`/`-`, modo Webcam ROI con letra escrita en papel y vista previa de la fuente `.ttf` compilada.
 
 ---
