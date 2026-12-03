@@ -454,11 +454,11 @@
       </div>
 
       <div class="card">
-        <h3>Problema que resuelve</h3>
+        <h3>Motivación y reto técnico</h3>
         <ul class="clean">
-          <li>Digitalizar tu propia letra a mano en software vectorial lleva horas por cada símbolo.</li>
-          <li>Modelos de difusión son demasiado lentos para tiempo real sin GPU dedicada.</li>
-          <li><strong>Solución:</strong> preentrenar una cGAN con fuentes abiertas y adaptarla con solo <strong>300 trazos propios</strong>.</li>
+          <li>Las apps de plantillas solo calcan cada letra dibujada; no aprenden el estilo para sintetizar símbolos nuevos (<em>Zero-Shot</em>).</li>
+          <li>Los modelos de difusión sí generan trazos nuevos, pero exigen GPU dedicada y segundos por carácter.</li>
+          <li><strong>Objetivo:</strong> probar qué tanto aprende un modelo generativo ligero de mi caligrafía con muy pocos datos (<code>Pix2Pix → StyleUNet</code>), auditado con Grad-CAM y corriendo a <strong>47 FPS en CPU</strong>.</li>
         </ul>
       </div>
     </section>

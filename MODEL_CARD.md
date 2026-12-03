@@ -22,9 +22,9 @@ Model Card estructurada conforme a Mitchell et al. (2019), documentando alcance,
 ## 2. Usos Previstos y Usos No Previstos
 
 ### 2.1 Usos previstos (*Intended Uses*)
-- **Digitalización personal con consentimiento:** Generar una fuente tipográfica `.ttf` instalable basada en la caligrafía propia del usuario (o de un colaborador con consentimiento explícito) para apuntes digitales, diseño gráfico, ilustración o proyectos creativos.
-- **Demostración técnica de *Transfer Learning* en visión:** Ejemplo reproducible de cGAN con datos limitados (300 muestras reales para adaptación), evaluación objetiva con clasificadores congelados (Macro-F1, FID de dominio), explicabilidad Grad-CAM y optimización CPU vía ONNX.
-- **Prototipado de glifos *Zero-Shot*:** Estimación estilística de caracteres no dibujados explícitamente (`?, &, +, ;, @, #, $, %, ñ, ¿, ¡`) sujeta al filtro de confianza del evaluador CNN.
+- **Transferencia de estilo caligráfico con pocos datos y síntesis *Zero-Shot*:** Evaluar y aplicar generación condicional ligera para adaptar el estilo de una caligrafía propia (con consentimiento explícito) a partir de pocas muestras reales y sintetizar caracteres no dibujados (`?, &, +, ;, @, #, $, %, ñ, ¿, ¡`) bajo el filtro de confianza del evaluador CNN.
+- **Prototipado tipográfico interactivo en CPU y exportación `.ttf`:** Previsualizar glifos en tiempo real sin GPU mediante ONNX Runtime (`47.45 FPS`) y compilar fuentes TrueType instalables para apuntes digitales, ilustración o diseño creativo.
+- **Referencia reproducible de *Transfer Learning* generativo:** Banco de pruebas completo que incluye diagnóstico de choque de dominio (`Pix2Pix` → `StyleUNet`), evaluación objetiva con dos clasificadores congelados (Macro-F1, FID de dominio), interpretabilidad Grad-CAM y detección OOD.
 
 ### 2.2 Usos estrictamente NO previstos (*Out-of-Scope / Misuse*)
 - **Suplantación de identidad o falsificación:** Clonar la escritura de terceros sin consentimiento ni falsificar documentos legales, cheques, recetas médicas o firmas autógrafas.

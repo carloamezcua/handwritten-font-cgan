@@ -996,17 +996,18 @@ tbody tr:hover { background: var(--surface-alt); }
 
       <div class="two-col">
         <div class="card">
-          <h3>Problema y Usuario Objetivo</h3>
+          <h3>Problema y Motivación Técnica</h3>
           <p>
-            Digitalizar caligrafía propia en una fuente instalable (<span class="mono">.ttf</span>) normalmente exige
-            trazar manualmente decenas de glifos en editores vectoriales complejos (FontForge, Glyphs). Por otro lado,
-            los modelos generativos basados en difusión requieren GPU dedicada y tardan segundos por carácter,
-            impidiendo una experiencia interactiva en hardware cotidiano.
+            Aunque ya existen apps que vectorizan plantillas dibujadas letra por letra hacia <span class="mono">.ttf</span>,
+            no aprenden el estilo caligráfico para sintetizar caracteres inéditos (<em>Zero-Shot</em>) ni operan en vivo.
+            A la inversa, los modelos de difusión exigen GPU dedicada y segundos por glifo. Este proyecto evalúa
+            <strong>qué tanto puede aprender un modelo generativo ligero de una caligrafía propia con muy pocos datos</strong>
+            y correr en tiempo real en CPU.
           </p>
           <p class="muted" style="margin-bottom:0;">
-            <strong>Usuario objetivo:</strong> diseñadores gráficos, ilustradores, docentes y creadores que buscan
-            capturar ~300 trazos propios con stylus o plantilla, previsualizar glifos en tiempo real por teclado,
-            dibujo libre o cámara web, y exportar una tipografía <span class="mono">.ttf</span> lista para usar.
+            <strong>Usuario y aplicación:</strong> ilustradores, diseñadores tipográficos independientes, docentes y
+            desarrolladores creativos que buscan extender o prototipar tipografías manuscritas desde pocas muestras
+            (4 referencias <em>Few-Shot</em> o benchmark de 300 trazos), auditar su legibilidad en vivo y compilar <span class="mono">.ttf</span>.
           </p>
         </div>
 
