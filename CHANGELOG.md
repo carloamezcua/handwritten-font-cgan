@@ -4,9 +4,12 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [1.0.0-final] - 2026-12-02
 
 ### Added
+- Entregables documentales finales en PDF compilados con plantilla institucional CUGDL-UdeG: [`docs/caso_sector.pdf`](docs/caso_sector.pdf), [`docs/informe_etico.pdf`](docs/informe_etico.pdf) y [`docs/defensa.pdf`](docs/defensa.pdf).
+- Enlace al video de respaldo (Plan B, YouTube Oculto) y código de estudiante UdeG (`210421012`) en [`README.md`](README.md).
+- Presentación interactiva de avances en [`docs/presentacion_avances.html`](docs/presentacion_avances.html).
 - Exportación de **StyleUNet** a formato ONNX (`src/export/export_style_onnx.py` → `checkpoints/style_unet.onnx`) y selector en vivo entre `Pix2Pix` y `StyleUNet` en `app/demo_realtime.py`.
 - Generador de reporte HTML interactivo ([`src/export/build_report.py`](src/export/build_report.py) → [`docs/reporte_completo.html`](docs/reporte_completo.html)) con tema oscuro, gráficas SVG y navegación en *lightbox*.
 - Notebook ejecutivo de recorrido completo de resultados ([`notebooks/05_recorrido_completo_resultados.ipynb`](notebooks/05_recorrido_completo_resultados.ipynb)) con comparativa ONNX en vivo `Pix2Pix` vs. `StyleUNet` y enlaces a los notebooks origen (`01`–`04`).
@@ -14,6 +17,9 @@ y el proyecto sigue [Semantic Versioning](https://semver.org/lang/es/).
 - Normalización automática por *bounding box* y línea base (`0.72`) para dibujo libre con mouse (`_normalize_freehand_canvas`) y tecla `Enter` en `app/demo_realtime.py` para alternar evaluación del juez (`AUTO`: `x` directo en mouse/webcam y `y_hat` en teclado vs. siempre `y_hat`).
 
 ### Changed
+- Enfoque del proyecto unificado en toda la documentación (`README.md`, `MODEL_CARD.md`, `docs/datasheet.md`, `docs/caso_sector.pdf`, `docs/informe_etico.pdf`, `docs/defensa.pdf`, `docs/reporte_completo.html`, `docs/presentacion_avances.html` y `notebooks/05_recorrido_completo_resultados.ipynb`) alrededor del reto central: aprendizaje generativo de caligrafía propia con pocos datos y síntesis en tiempo real en CPU.
+- `src/data/download_artifacts.py` actualizado para sincronizar los artefactos reales publicados en el GitHub Release `v1.0-final` (incluyendo `style_unet.onnx`, `style_unet_pretrained.pth` y `style_unet_finetuned.pth`).
+- `.gitignore` actualizado para ignorar grabaciones de video locales (`*.mp4`, `*.mkv`).
 - Enlaces al notebook 05 y al reporte HTML interactivo integrados en `README.md`.
 - Desactivación de *spinning* en ONNX Runtime dentro de `app/demo_realtime.py`.
 - Hiperparámetros de entrenamiento centralizados en `src/config.py` (`JUDGES_CONFIG`, `PIX2PIX_CONFIG`, `STYLE_UNET_CONFIG`) manteniendo sobreescritura por CLI/Colab.
