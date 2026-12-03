@@ -25,13 +25,15 @@ DEFAULT_TAG = "v1.0-final"
 
 DEMO_ASSETS = [
     ("generator.onnx", Path("checkpoints/generator.onnx")),
+    ("style_unet.onnx", Path("checkpoints/style_unet.onnx")),
     ("judge_resnet18.onnx", Path("checkpoints/judge_resnet18.onnx")),
 ]
 
 CHECKPOINT_ASSETS = [
     ("pix2pix_pretrained.pth", Path("checkpoints/pix2pix_pretrained.pth")),
     ("pix2pix_finetuned.pth", Path("checkpoints/pix2pix_finetuned.pth")),
-    ("pix2pix_scratch.pth", Path("checkpoints/pix2pix_scratch.pth")),
+    ("style_unet_pretrained.pth", Path("checkpoints/style_unet_pretrained.pth")),
+    ("style_unet_finetuned.pth", Path("checkpoints/style_unet_finetuned.pth")),
     ("judge_resnet18.pth", Path("checkpoints/judge_resnet18.pth")),
     ("judge_efficientnet_b0.pth", Path("checkpoints/judge_efficientnet_b0.pth")),
 ]
